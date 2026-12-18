@@ -1,0 +1,24 @@
+name: S
+on:
+  schedule:
+    - cron: "30 6 * * *"  # 12:00 India time, every day
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: One empty commit on each S day of the past week that has none
+        run: |
+          git config user.name "NoIdMe"
+          git config user.email "187702151+noidme-git@users.noreply.github.com"
+          for day in $(python3 s.py due 7); do
+            GIT_AUTHOR_DATE="${day}T12:00:00+05:30" GIT_COMMITTER_DATE="${day}T12:00:00+05:30" \
+              git commit --allow-empty -q -m "S, ${day}"
+            echo "committed ${day}"
+          done
+          git push
